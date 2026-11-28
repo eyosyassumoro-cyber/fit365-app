@@ -104,7 +104,7 @@ const CATS = ["Calves","Upper Legs","Abs","Chest","Forearms","Biceps","Triceps"]
 const LEVELS = ["","Beginner","Intermediate","Advanced"];
 const FEEL = ["","Very easy","Easy","Moderate","Hard","Very hard"];
 const YEAR_START = "2027-01-01", YEAR_END = "2027-12-31";
-const VIEWS = [["calendar","Calendar"],["summary","Year summary"],["exercises","Edit exercises"],["data","Backup & Export"]];
+const VIEWS = [["today","Today"],["calendar","Calendar"],["summary","Year summary"],["exercises","Edit exercises"],["data","Backup & Export"]];
 
 /* ---------- helpers ---------- */
 const $ = (s, el=document) => el.querySelector(s);
@@ -363,7 +363,7 @@ const catName = e => e.category || "Needs a category";
 
 /* ---------- views ---------- */
 const startDate = () => in2027(today()) ? today() : YEAR_START;
-const ui = {view:"calendar", calDate:startDate(), open:new Set(), month:in2027(today()) ? +today().slice(5,7)-1 : 0};
+const ui = {view:"today", calDate:startDate(), open:new Set(), month:in2027(today()) ? +today().slice(5,7)-1 : 0};
 const header = (t,sub) => `<h1>${t}</h1><p class="muted">${sub}</p>`;
 const views = {};
 
@@ -421,7 +421,7 @@ views.calendar = () => {
     return `<button class="day ${s}${date===today()?" today":""}" data-act="jump" data-date="${date}" aria-label="${nice(date)}: ${STATUS[s]}">${i+1}<small>${mark[s]}</small></button>`; }).join("")}</div>`;
   const monthBar = [...Array(12)].map((_,k) => `<button class="sm ${k===m?"primary":""}" data-act="setMonth" data-m="${k}">${monthName(k).slice(0,3)}</button>`).join("");
   return `<h1>2027 Workout Calendar</h1><p class="muted">Tick each exercise when you finish it. It saves by itself.</p>
-  <div class="monthbar">${monthBar}</div>
+  <div class="monthbar"><button class="sm" data-act="showToday">📍 Today</button>${monthBar}</div>
   <div class="card"><h2>${monthName(m)} 2027</h2><div class="minical">${mini}</div><p class="small muted" style="margin-top:8px">✓ Completed &nbsp; ◐ Partly &nbsp; ✗ Missed &nbsp; R Recovery &nbsp; · Tap a date to jump to it</p></div>
   ${[...Array(len)].map((_,i) => dayCard(`2027-${pad(m+1)}-${pad(i+1)}`)).join("")}`;
 };
@@ -463,6 +463,27 @@ views.summary = () => {
   ${outside.length?`<div class="card"><details><summary>Records outside 2027 (${outside.length})</summary><div class="scroll" style="max-height:320px;overflow:auto"><table>${outside.map(d=>`<tr><td>${nice(d)}</td><td>${tag(status(d))}</td><td><button class="sm" data-act="calDay" data-date="${d}">Open</button></td></tr>`).join("")}</table></div></details></div>`:""}`;
 };
 
+/* ---------- Today: everything to do today, on the real calendar date ---------- */
+views.today = () => {
+  const t = today(), full = new Date(utc(t)).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+  const namesOf = date => (db.logs[date]?.exercises || []).map(e => e.name);
+  if (t < YEAR_START) {
+    const n = diffDays(t,YEAR_START), names = namesOf(YEAR_START);
+    return `<h1>Today</h1><p class="muted">${full}</p>
+    <div class="card"><h2>Your year starts in ${n} day${n===1?"":"s"}</h2>
+    <p class="muted">Day 1 is Friday 1 January 2027. This is what it will be:</p>
+    <p><b>${esc(PROGRAM[0][0])}</b></p><ul>${names.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <a class="btn" href="#calendar">Open the calendar</a></div>`;
+  }
+  if (t > YEAR_END) return `<h1>Today</h1><p class="muted">${full}</p><div class="card"><h2>Your 365 days are complete</h2><p class="muted">Well done. See everything you did in the year summary.</p><a class="btn" href="#summary">Year summary</a></div>`;
+  const d = db.logs[t], list = d ? d.exercises : [], done = list.filter(e => e.done).length, st = yearStats();
+  const tm = addDays(t,1), tmNames = in2027(tm) ? namesOf(tm) : [];
+  return `<h1>Today</h1><p class="muted">${full} · Day ${diffDays(YEAR_START,t)+1} of 365</p>
+  ${list.length?`<div class="bar"><i style="width:${pct(done,list.length)}%"></i></div><p class="small muted">${done} of ${list.length} done${st.current?` · ${st.current}-day streak`:""}</p>`:""}
+  ${dayCard(t)}
+  ${in2027(tm)?`<div class="card"><h3>Tomorrow · ${esc(db.logs[tm]?.name || PROGRAM[cycleDay(tm)][0])}</h3><p class="small muted" style="margin:0">${tmNames.length?esc(tmNames.join(", ")):"Recovery day"}</p></div>`:""}`;
+};
+
 // The detailed single-day page (sets, notes, difficulty, add or remove exercises).
 views.day = () => `<p><a class="btn" href="#calendar">← Back to calendar</a></p><div class="card" id="calDetail">${checklist(ui.calDate)}</div>`;
 
@@ -502,7 +523,7 @@ function render(keepScroll=true){
   window.scrollTo(0, keepScroll?y:0);
 }
 function route(){
-  const v = location.hash.slice(1); ui.view = views[v] ? v : "calendar";
+  const v = location.hash.slice(1); ui.view = views[v] ? v : "today";
   render(false);
   const a = $("#nav a.active"); if (a && innerWidth<=800) a.scrollIntoView({block:"nearest",inline:"nearest"});
 }
@@ -557,6 +578,7 @@ function csvText(){
 const commit = msg => { const ok = save(); render(); if (ok && msg) toast(msg); };
 const actions = {
   shift(b){ ui.calDate = addDays(ui.calDate, +b.dataset.n); render(); },
+  showToday(){ const t = today(); if (!in2027(t)) { location.hash = "#today"; return; } ui.month = +t.slice(5,7)-1; render(false); $("#d-"+t)?.scrollIntoView({block:"start"}); },
   goToday(){ ui.calDate = today(); render(); },
   calDay(b){ ui.calDate = b.dataset.date; location.hash === "#day" ? render(false) : (location.hash = "#day"); },
   openDay(b){ ui.calDate = b.dataset.date; location.hash === "#day" ? render(false) : (location.hash = "#day"); },
@@ -640,6 +662,7 @@ window.addEventListener("storage", e => { if (e.key === KEY) { db = load(); fill
 window.addEventListener("hashchange", route);
 if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
 route();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && ui.view === "today") render(); });
 if (in2027(today()) && ui.view === "calendar") $("#d-"+today())?.scrollIntoView();
 </script>
 <script>

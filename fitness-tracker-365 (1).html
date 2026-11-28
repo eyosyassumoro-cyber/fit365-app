@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>365-Day Body Transformation Tracker</title>
+<style>
+:root{--bg:#0d1117;--panel:#161c26;--panel2:#1e2634;--line:#2b3545;--text:#e8edf5;--muted:#93a0b5;--accent:#a3e635;--accent-ink:#14210a;--good:#22c55e;--bad:#ef4444;--rest:#3b82f6;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif;color-scheme:dark}
+nav{position:fixed;inset:0 auto 0 0;width:220px;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;overflow:auto}
+nav .brand{font-weight:800;font-size:17px;padding:0 10px 16px;line-height:1.3}
+nav .brand span{color:var(--accent)}
+nav a{display:block;padding:10px 12px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:600;margin-bottom:3px}
+nav a:hover{background:var(--panel2);color:var(--text)}
+nav a.active{background:var(--accent);color:var(--accent-ink)}
+main{margin-left:220px;padding:26px;max-width:1200px}
+h1{margin:0 0 4px;font-size:26px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 6px}
+p{margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.grid>.card{min-width:0}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:28px;color:var(--accent)}
+.bar{height:12px;background:var(--panel2);border-radius:20px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--accent)}
+button,.btn{font:inherit;font-weight:600;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--accent)}
+button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.danger{color:#fca5a5}
+button.sm{padding:5px 10px;font-size:13px}
+button.on-done{background:var(--good);color:#04210f;border-color:var(--good)}
+button.on-missed{background:var(--bad);color:#fff;border-color:var(--bad)}
+input,select,textarea{font:inherit;width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+label{display:block;font-size:13px;color:var(--muted);font-weight:600}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--text);font-weight:400;font-size:15px}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--panel2);color:var(--muted)}
+.tag.completed{background:var(--good);color:#04210f}.tag.missed{background:var(--bad);color:#fff}.tag.rest{background:var(--rest);color:#fff}.tag.progress{background:var(--warn);color:#221500}
+.set{display:grid;grid-template-columns:56px minmax(0,160px) minmax(0,180px);margin-top:8px;gap:8px;align-items:center;margin-bottom:7px}
+.months{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.numbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}
+.day{padding:4px 0;font-size:12px;text-align:center;border-radius:6px;line-height:1.25;min-height:38px}
+.day small{display:block;opacity:.75;font-size:10px}
+.day.completed{background:var(--good);color:#04210f}.day.missed{background:var(--bad);color:#fff}.day.rest{background:var(--rest);color:#fff}.day.progress{background:var(--warn);color:#221500}
+.day.planned{border:1px dashed var(--accent)}
+.day.today{outline:3px solid #fff}.day.selected{box-shadow:0 0 0 3px var(--accent)}
+.legend span{margin-right:6px}
+h3.cat{margin:16px 0 6px;color:var(--accent)}
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.item.done{border-color:var(--good)}.item.notdone{border-color:var(--bad)}
+.daytitle{font-size:22px;margin:16px 0 2px}.plan{color:var(--accent);font-weight:700;font-size:17px}
+.recovery{border:2px solid var(--rest);background:#3b82f622;border-radius:12px;padding:22px;text-align:center;font-size:17px;margin-top:10px}
+#calDetail{scroll-margin-top:70px}
+label.check{display:flex;gap:12px;align-items:center;color:var(--text);font-size:15px;font-weight:400;cursor:pointer;flex:1;min-width:0}
+label.check input{width:26px;height:26px;margin:0;flex:none;accent-color:var(--good)}
+.item details label{margin-top:8px}
+button.day{font-weight:600;border-color:transparent}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--muted);text-align:center}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(620px,94vw);padding:20px}
+dialog::backdrop{background:#000a}
+#toast{position:fixed;right:18px;bottom:18px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
+#toast.show{opacity:1}#toast.error{background:var(--bad);color:#fff}
+@media(max-width:800px){
+ nav{position:sticky;top:0;width:auto;height:auto;inset:0 0 auto 0;display:flex;gap:4px;overflow-x:auto;padding:8px;z-index:5;border-right:0;border-bottom:1px solid var(--line)}
+ nav .brand{display:none}nav a{white-space:nowrap;margin:0}
+ main{margin:0;padding:14px}
+ .set{grid-template-columns:44px 1fr 1fr;gap:5px}
+}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<noscript>This app needs JavaScript turned on.</noscript>
+
+<script>
+"use strict";
+const KEY = "fit365-data-v1"; // unchanged on purpose, so existing records are found
+const CATS = ["Calves","Upper Legs","Abs","Chest","Forearms","Biceps","Triceps"];
+const LEVELS = ["","Beginner","Intermediate","Advanced"];
+const FEEL = ["","Very easy","Easy","Moderate","Hard","Very hard"];
+const YEAR_START = "2027-01-01", YEAR_END = "2027-12-31";
+const VIEWS = [["calendar","2027 Calendar"],["exercises","Exercises"],["data","Backup & Export"]];
+
+/* ---------- helpers ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const pad = n => String(n).padStart(2,"0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => iso(new Date());
+const parts = s => s.split("-").map(Number);
+const utc = s => { const [y,m,d] = parts(s); return Date.UTC(y,m-1,d); };
+const isDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(utc(s)).toISOString().slice(0,10) === s;
+const addDays = (s,n) => new Date(utc(s) + n*864e5).toISOString().slice(0,10);
+const diffDays = (a,b) => Math.round((utc(b)-utc(a))/864e5);
+const nice = s => new Date(utc(s)).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const num = v => (v === "" || v === null || v === undefined || !isFinite(+v) || +v < 0) ? null : +v;
+const options = (list, sel) => list.map(o => { const [v,t] = Array.isArray(o) ? o : [o,o]; return `<option value="${esc(v)}" ${String(v)===String(sel)?"selected":""}>${esc(t || "—")}</option>`; }).join("");
+const unitWord = u => u === "seconds" ? "seconds" : "reps";
+
+function toast(msg, error=false){
+  const t = $("#toast"); t.textContent = msg; t.className = "show" + (error?" error":"");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.className = "", error?6000:2200);
+}
+
+/* ---------- 2027 workout program ---------- */
+// Each line: category, name, sets, target, counted in, rest (seconds), instructions
+const CALVES_ARMS_A = [
+ ["Calves","Single-leg calf raises",3,"10 each leg","reps",45,"Hold a wall for balance. Stand on one leg, rise onto the ball of the foot, then lower slowly. Easier: use both legs."],
+ ["Calves","Bent-knee calf raises",3,"15","reps",45,"Bend your knees slightly and keep them bent while you lift and lower your heels. Hold a wall if needed."],
+ ["Biceps","Self-resisted biceps curls",2,"10 each arm","reps",45,"Elbow at your side, palm up. Press down on your wrist with the other hand while you curl up slowly against it."],
+ ["Biceps","Biceps curl holds",2,"20 each arm","seconds",30,"Bend the elbow to a right angle, palm up. Push up while the other hand pushes down. Keep breathing."],
+ ["Triceps","Chair triceps extensions",2,"6-10","reps",60,"Put a sturdy chair against a wall. Hands on the front of the seat, body straight. Bend only at the elbows, then straighten. Easier: use a table edge that cannot move, or a wall."],
+ ["Triceps","Self-resisted triceps extensions",2,"10 each arm","reps",45,"Start with the elbow bent at your side. Straighten the arm downward while the other hand resists."],
+ ["Forearms","Wrist flexion",2,"12 each hand","reps",30,"Forearm resting on your thigh, palm up. Curl the wrist up while the other hand resists gently."],
+ ["Forearms","Wrist extension",2,"12 each hand","reps",30,"Forearm resting on your thigh, palm down. Lift the back of the hand while the other hand resists gently."],
+ ["Forearms","Fist squeeze and finger spread",2,"30","seconds",30,"Squeeze a tight fist, then open and spread the fingers wide. Repeat steadily."]];
+const CALVES_ARMS_B = [
+ ["Calves","Standing calf raises",3,"20","reps",45,"Feet hip-width apart. Rise as high as you can, pause, and lower slowly."],
+ ["Calves","Calf raise holds",2,"30","seconds",45,"Rise onto the balls of your feet and hold. Touch a wall for balance."],
+ ["Biceps","Self-resisted hammer curls",2,"10 each arm","reps",45,"Thumb facing up. Curl while the other hand presses down on the forearm near the wrist."],
+ ["Biceps","Slow-lowering self-resisted curls",2,"8 each arm","reps",45,"Start with the elbow bent. Resist for 4 seconds while the other hand pushes the arm down."],
+ ["Triceps","Wall triceps extensions",2,"10-12","reps",45,"Hands on a wall at face height, step back. Bend only the elbows toward the wall, then straighten."],
+ ["Triceps","Close-grip wall push-ups",2,"12","reps",45,"Hands close together on the wall, elbows near your sides. Lower and press."],
+ ["Forearms","Self-resisted wrist rotations",2,"10 each way, each hand","reps",30,"Elbow bent. Turn the palm up and down while the other hand resists."],
+ ["Forearms","Fingertip wall press holds",2,"20","seconds",30,"Stand close to a wall and press your fingertips into it. Lean only as far as is comfortable."],
+ ["Forearms","Fist squeeze holds",2,"20","seconds",30,"Make fists and squeeze firmly while breathing normally."]];
+const LEGS_ABS = [
+ ["Upper Legs","Bodyweight squats",3,"12-15","reps",60,"Feet shoulder-width apart. Sit your hips down and behind you, knees following your toes, then stand."],
+ ["Upper Legs","Reverse lunges",3,"8 each leg","reps",60,"Step one foot behind you and lower both knees. Push through the front foot to return. Hold a wall if needed."],
+ ["Upper Legs","Glute bridges",3,"15","reps",45,"Lie face up, knees bent. Lift your hips, squeeze for a second, and lower."],
+ ["Upper Legs","Wall sit",2,"30","seconds",45,"Slide down a wall until your knees are comfortably bent, and hold."],
+ ["Abs","Crunches",3,"12-15","reps",45,"Lie face up, knees bent. Lift your upper body slightly without pulling on your neck."],
+ ["Abs","Dead bug",2,"8 each side","reps",45,"Lie face up, knees over hips, arms up. Extend the opposite arm and leg slowly, then switch."],
+ ["Abs","Reverse crunches",2,"10","reps",45,"Lie face up. Curl your knees toward your chest so your hips lift slightly, then lower with control."],
+ ["Abs","Forearm plank",2,"20-30","seconds",45,"Forearms and toes on the floor, body straight. Easier: rest your knees on the floor."]];
+const CALVES_CHEST = [
+ ["Calves","Wall-leaning calf raises",3,"15","reps",45,"Lean on a wall with your feet a step behind you. Raise and lower your heels."],
+ ["Calves","Paused calf raises",3,"12","reps",45,"Rise up, hold for 3 seconds at the top, and lower slowly."],
+ ["Chest","Push-ups",3,"6-10","reps",60,"Hands slightly wider than your chest, body straight. Easier: rest your knees on the floor."],
+ ["Chest","Wall push-ups",2,"15","reps",45,"Hands on a wall at chest height. Lower your chest toward the wall and press away."],
+ ["Chest","Palm-press chest squeeze",3,"20","seconds",30,"Press your palms together firmly in front of your chest and hold while breathing."],
+ ["Triceps","Close-grip incline push-ups",2,"6-10","reps",60,"Chair against a wall. Hands close together on the front of the seat, elbows near your sides. Easier: use a wall."],
+ ["Triceps","Wall triceps extensions",2,"10-12","reps",45,"Hands on a wall at face height, step back. Bend only the elbows toward the wall, then straighten."]];
+const LEGS_CHEST_ABS = [
+ ["Upper Legs","Chair sit-to-stand squats",3,"12","reps",60,"Chair against a wall. Lower slowly until you lightly touch the seat, then stand."],
+ ["Upper Legs","Split squats",2,"8 each leg","reps",60,"Stand with one foot forward and one behind. Lower straight down and rise. Hold a wall if needed."],
+ ["Upper Legs","Single-leg glute bridges",2,"8 each leg","reps",45,"Lie face up with one foot on the floor and the other leg raised. Lift your hips. Easier: use both feet."],
+ ["Upper Legs","Side lunges",2,"8 each leg","reps",45,"Step wide to one side, bend that knee and sit your hips down, then return."],
+ ["Chest","Incline push-ups",3,"8-12","reps",60,"Chair against a wall. Hands on the sides of the seat front, body straight. Lower your chest and press."],
+ ["Chest","Wide wall push-ups",2,"12-15","reps",45,"Hands wider than usual on a wall. Lower and press with control."],
+ ["Abs","Heel taps",2,"12 each side","reps",45,"Lie face up, knees bent. Lift your head slightly and reach side to side toward your heels."],
+ ["Abs","Bicycle crunches",2,"10 each side","reps",45,"Bring the opposite elbow and knee toward each other, slowly, alternating sides."],
+ ["Abs","Bent-knee leg raises",2,"8-10","reps",45,"Lie face up, knees bent. Raise your legs to above your hips and lower only as far as you can control."]];
+// The repeating 7 days, starting 1 January 2027. null = recovery.
+const PROGRAM = [
+ ["Calves + Arms",CALVES_ARMS_A],["Upper Legs + Abs",LEGS_ABS],["Calves + Chest + Triceps",CALVES_CHEST],["Recovery",null],
+ ["Calves + Arms",CALVES_ARMS_B],["Upper Legs + Chest + Abs",LEGS_CHEST_ABS],["Recovery",null]];
+const cycleDay = date => diffDays(YEAR_START,date) % 7;
+const in2027 = date => date >= YEAR_START && date <= YEAR_END;
+
+// Fills 2027 once. Existing records are kept; later edits are never overwritten.
+function fillProgram(data){
+  if (data.settings.program) return false;
+  const ids = new Map();
+  const exerciseFor = ([category,name,setCount,target,unit,rest,instructions]) => {
+    const key = category + "|" + name.toLowerCase();
+    if (!ids.has(key)) {
+      let x = data.exercises.find(y => y.category === category && y.name.trim().toLowerCase() === name.toLowerCase());
+      if (!x) data.exercises.push(x = cleanExercise({id:"p-"+uid(), category, name, setCount, target, unit, rest, instructions}));
+      ids.set(key,x);
+    }
+    return ids.get(key);
+  };
+  for (let i=0; i<365; i++) {
+    const date = addDays(YEAR_START,i), list = PROGRAM[i%7][1], day = data.logs[date] ||= newDay(date);
+    day.missed = false; day.restDay = !list;
+    (list||[]).forEach(row => {
+      const x = exerciseFor(row), name = x.name.trim().toLowerCase();
+      if (!day.exercises.some(e => e.exId === x.id || (e.category === x.category && e.name.trim().toLowerCase() === name))) day.exercises.push(newEntry(x));
+    });
+  }
+  data.settings.program = true;
+  return true;
+}
+
+/* ---------- data ---------- */
+const blank = () => ({version:2, settings:{lastBackup:"", program:false}, exercises:[], logs:{}, legacy:null});
+
+const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
+const str = v => typeof v === "string" || typeof v === "number" ? String(v) : "";
+const safeId = v => /^[A-Za-z0-9_-]{1,60}$/.test(str(v)) ? str(v) : uid();
+const pick = (v,list,d) => list.includes(v) ? v : d;
+// An old category is only carried over when it matches one of the 7 exactly. Others are never guessed.
+const cleanExercise = e => {
+  const category = pick(e.category,CATS,"");
+  return {id:safeId(e.id), name:str(e.name), category, was:category?"":str(e.was||e.category), unit:pick(e.unit,["reps","seconds"],"reps"), target:str(e.target), rest:num(e.rest), instructions:str(e.instructions), variation:str(e.variation), level:pick(e.level,LEVELS,""), setCount:Math.min(30,Math.max(1,Math.round(num(e.setCount ?? (Array.isArray(e.sets)?e.sets.length:e.sets))||1)))};
+};
+const cleanEntry = e => {
+  const {setCount, ...x} = cleanExercise(e);
+  return {...x, exId:e.exId?safeId(e.exId):"", done:e.done===true, difficulty:str(e.difficulty), notes:str(e.notes), sets:arr(e.sets).map(t => ({reps:num(t.reps), status:pick(t.status,["done","missed"],"")}))};
+};
+const newEntry = x => ({id:uid(), exId:x.id, name:x.name, category:x.category, was:x.was, unit:x.unit, target:x.target, rest:x.rest, instructions:"", variation:x.variation, level:x.level, done:false, difficulty:"", notes:"", sets:[...Array(x.setCount)].map(() => ({reps:null,status:""}))});
+const newDay = date => ({date, name:"", notes:"", difficulty:"", restDay:false, missed:false, exercises:[]});
+
+// Converts data saved by the first version. Nothing is thrown away.
+function migrate(r){
+  const out = blank(), old = obj(r.settings), found = new Map();
+  const keyOf = e => [e.name.trim().toLowerCase(), e.category||e.was, e.unit, e.variation].join("|");
+  const register = (raw, loose) => {
+    const x = cleanExercise({...raw, id:uid()});
+    if (!x.name.trim()) return null;
+    const base = e => keyOf({...e, variation:""});
+    const match = loose && out.exercises.find(e => base(e) === base(x));
+    if (match) return match;
+    if (!found.has(keyOf(x))) { found.set(keyOf(x),x); out.exercises.push(x); }
+    return found.get(keyOf(x));
+  };
+  const templates = new Map(arr(r.workouts).map(w => [w.id, {name:str(w.name), list:arr(w.exercises).map(e => register(e)).filter(Boolean)}]));
+  for (const [date,l0] of Object.entries(obj(r.logs))) {
+    if (!isDate(date)) continue; const l = obj(l0), day = newDay(date);
+    Object.assign(day,{name:str(l.name), notes:str(l.notes), difficulty:str(l.difficulty), missed:l.status==="missed"});
+    day.exercises = arr(l.exercises).map(raw => {
+      const e = cleanEntry(raw), done = e.sets.filter(s => s.status==="done").length;
+      e.done = done > 0 && (done === e.sets.length || l.status === "completed");
+      const x = register(raw,true); e.exId = x ? x.id : "";
+      return e;
+    });
+    out.logs[date] = day;
+  }
+  // Planned days become dated checklists (only possible if a Day 1 date had been set).
+  if (isDate(old.startDate)) for (const [n,v] of Object.entries(obj(r.schedule))) {
+    if (!(+n>=1 && +n<=365)) continue; const date = addDays(old.startDate,+n-1);
+    if (out.logs[date]) continue;
+    const t = templates.get(v);
+    if (v === "rest") out.logs[date] = {...newDay(date), restDay:true};
+    else if (t && t.list.length) out.logs[date] = {...newDay(date), name:t.name, exercises:t.list.map(newEntry)};
+  }
+  // Data from removed pages is kept so it stays in backups.
+  out.legacy = {settings:old, workouts:arr(r.workouts), schedule:obj(r.schedule), body:arr(r.body), photos:arr(r.photos), food:arr(r.food)};
+  out.settings.lastBackup = isDate(old.lastBackup) ? old.lastBackup : "";
+  return out;
+}
+
+// Cleans any loaded or restored data so a damaged file cannot break the app.
+function sanitize(raw){
+  let r = obj(raw);
+  if (!(r.version >= 2)) r = migrate(r);
+  const out = blank(), s = obj(r.settings);
+  out.settings.lastBackup = isDate(s.lastBackup) ? s.lastBackup : "";
+  out.settings.program = s.program === true;
+  out.exercises = arr(r.exercises).map(cleanExercise);
+  for (const [date,d0] of Object.entries(obj(r.logs))) {
+    if (!isDate(date)) continue; const d = obj(d0);
+    out.logs[date] = {date, name:str(d.name), notes:str(d.notes), difficulty:str(d.difficulty), restDay:d.restDay===true, missed:d.missed===true, exercises:arr(d.exercises).map(cleanEntry)};
+  }
+  if (r.legacy) { const g = obj(r.legacy); out.legacy = {settings:obj(g.settings), workouts:arr(g.workouts), schedule:obj(g.schedule), body:arr(g.body), photos:arr(g.photos), food:arr(g.food)}; }
+  return out;
+}
+
+let loadProblem = "";
+function load(){
+  let text = null;
+  try { text = localStorage.getItem(KEY); } catch { loadProblem = "This browser is blocking storage, so nothing can be saved. Open the file in Microsoft Edge or Google Chrome (not a private window)."; return blank(); }
+  if (!text) return blank();
+  try {
+    const parsed = JSON.parse(text), result = sanitize(parsed);
+    if (!(parsed.version >= 2)) {
+      // Keep an untouched copy of the old data before saving the new layout.
+      localStorage.setItem(KEY + "-before-update", text);
+      localStorage.setItem(KEY, JSON.stringify(result));
+    }
+    return result;
+  }
+  catch {
+    try { localStorage.setItem(KEY + "-damaged-" + Date.now(), text); } catch {}
+    loadProblem = "Your saved data could not be loaded. A copy was set aside. Restore your latest backup in Backup & Export.";
+    blocked = true;
+    return blank();
+  }
+}
+let blocked = false; // stops automatic overwriting if loading failed
+let db = load();
+if (fillProgram(db) && !blocked) save();
+function save(){
+  if (blocked) { toast("NOT SAVED: restore your backup first.", true); return false; }
+  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch { toast("NOT SAVED: browser storage is full or blocked. Download a backup now.", true); return false; }
+}
+
+/* ---------- photo storage (IndexedDB, much larger than local storage) ---------- */
+let idbPromise;
+function idb(){
+  return idbPromise ||= new Promise((res,rej) => {
+    const q = indexedDB.open("fit365-photos",1);
+    q.onupgradeneeded = () => q.result.createObjectStore("photos");
+    q.onsuccess = () => res(q.result); q.onerror = () => { idbPromise = null; rej(q.error); };
+  });
+}
+async function photoTx(mode, fn){
+  const d = await idb();
+  return new Promise((res,rej) => {
+    const t = d.transaction("photos",mode), request = fn(t.objectStore("photos"));
+    t.oncomplete = () => res(request && request.result);
+    t.onerror = t.onabort = () => rej(t.error);
+  });
+}
+const getPhoto = id => photoTx("readonly", s => s.get(id));
+
+/* ---------- daily checklist logic ---------- */
+const library = id => db.exercises.find(x => x.id === id);
+function status(date){
+  const d = db.logs[date];
+  if (!d) return "none";
+  const n = d.exercises.length, done = d.exercises.filter(e => e.done).length;
+  if (d.restDay && !done) return "rest";
+  if (!n) return d.restDay ? "rest" : d.missed ? "missed" : "none";
+  if (done === n) return "completed";
+  if (done) return "progress";
+  return date < today() || d.missed ? "missed" : "planned";
+}
+const STATUS = {completed:"Completed",missed:"Missed",rest:"Recovery",progress:"Partly done",planned:"Planned",none:"Nothing assigned"};
+const tag = s => `<span class="tag ${s}">${STATUS[s]}</span>`;
+const tidy = date => { const d = db.logs[date]; if (d && !d.exercises.length && !d.restDay && !d.missed && !d.notes) delete db.logs[date]; };
+const hasRecord = e => e.done || e.notes || e.difficulty || e.sets.some(s => s.status || s.reps !== null);
+function assign(exId,date){
+  const x = library(exId); if (!x) return false;
+  const d = db.logs[date] ||= newDay(date);
+  if (d.exercises.some(e => e.exId === exId)) return false;
+  d.exercises.push(newEntry(x)); d.restDay = false; d.missed = false;
+  return true;
+}
+const targetText = x => { const m = x.target.match(/^([\d\s-]*\d)(.*)$/); return !x.target ? "" : m ? m[1] + " " + unitWord(x.unit) + m[2] : x.target + " " + unitWord(x.unit); };
+const catIndex = c => c ? CATS.indexOf(c) : CATS.length;
+const catName = e => e.category || "Needs a category";
+
+/* ---------- views ---------- */
+const startDate = () => in2027(today()) ? today() : YEAR_START;
+const ui = {view:"calendar", calDate:startDate(), open:new Set()};
+const header = (t,sub) => `<h1>${t}</h1><p class="muted">${sub}</p>`;
+const views = {};
+
+function checklist(date){
+  const d = db.logs[date], past = date < today();
+  const entries = d ? d.exercises.map((e,i) => [e,i]) : [];
+  const weekday = new Date(utc(date)).toLocaleDateString("en-GB",{weekday:"long",timeZone:"UTC"});
+  const plan = in2027(date) ? PROGRAM[cycleDay(date)] : null;
+  let h = `<div class="row between"><div class="row"><button data-act="shift" data-n="-1" aria-label="Previous day">←</button><input type="date" id="dayPick" value="${date}" style="width:170px" aria-label="Date"><button data-act="shift" data-n="1" aria-label="Next day">→</button>${in2027(today())?`<button data-act="goToday">Today</button>`:""}</div><span>${entries.length?`<b>${entries.filter(([e])=>e.done).length} / ${entries.length}</b> `:""}${tag(status(date))}</span></div>
+  <h2 class="daytitle">${weekday}, ${nice(date)}</h2>${plan?`<p class="plan">Day ${cycleDay(date)+1} – ${plan[0]}</p>`:""}`;
+  if (d?.restDay) h += `<div class="recovery"><b>RECOVERY DAY</b><br>No workout today. Rest and recover.</div>`;
+  ["Calves","Upper Legs","Abs","Chest","Biceps","Triceps","Forearms",""].forEach(c => {
+    const group = entries.filter(([e]) => e.category === c); if (!group.length) return;
+    h += `<h3 class="cat">${c||"Needs a category"}</h3>` + group.map(([e,i]) => {
+      const info = library(e.exId), how = e.instructions || info?.instructions || "";
+      const missed = past && !e.done && !d.restDay;
+      return `<div class="item ${e.done?"done":missed?"notdone":""}"><div class="row between"><label class="check"><input type="checkbox" data-check="${i}" data-date="${date}" ${e.done?"checked":""}><span><b>${esc(e.name)}</b><br><span class="muted small">${e.sets.length} set${e.sets.length===1?"":"s"}${e.target?" × "+esc(targetText(e)):""}${e.rest!==null?" · rest "+e.rest+" s":""}${e.variation?" · "+esc(e.variation):""}${e.level?" · "+e.level:""}</span></span></label>${e.done?`<span class="tag completed">Completed</span>`:missed?`<span class="tag missed">Missed</span>`:""}</div>
+      <details data-open="${e.id}" ${ui.open.has(e.id)?"open":""}><summary class="muted small">Details</summary>${how?`<p class="small" style="white-space:pre-wrap">${esc(how)}</p>`:""}
+      ${e.sets.map((s,j) => `<div class="set"><b>Set ${j+1}</b><input type="number" min="0" placeholder="${unitWord(e.unit)}" value="${s.reps??""}" data-reps="${i},${j}" data-date="${date}" aria-label="${esc(e.name)} set ${j+1}"><select data-setstatus="${i},${j}" data-date="${date}" aria-label="Set ${j+1} result">${options([["","Not recorded"],["done","Done"],["missed","Missed"]],s.status)}</select></div>`).join("")}
+      <div class="fields" style="margin-top:8px"><label>Difficulty<select data-entry="${i},difficulty" data-date="${date}">${options(FEEL.map((t,k)=>[k||"",t]),e.difficulty)}</select></label></div>
+      <label>Notes<textarea data-entry="${i},notes" data-date="${date}">${esc(e.notes)}</textarea></label><button class="sm danger" style="margin-top:8px" data-act="unassign" data-date="${date}" data-i="${i}">Remove from this date</button></details></div>`;
+    }).join("");
+  });
+  if (!entries.length && !d?.restDay) h += `<div class="empty">No exercises on this date.</div>`;
+  if (d?.notes || d?.name) h += `<p class="muted small" style="margin-top:12px;white-space:pre-wrap">${d.name?"Workout: "+esc(d.name)+". ":""}${esc(d.notes)}</p>`;
+  const free = db.exercises.filter(x => !d?.exercises.some(e => e.exId === x.id));
+  h += `<details data-open="editday" ${ui.open.has("editday")?"open":""} style="margin-top:14px"><summary class="muted small">Edit this day</summary><div class="row" style="margin-top:8px">${free.length?`<select class="addPick" style="max-width:320px" aria-label="Exercise to add"><option value="">Choose an exercise…</option>${[...CATS,""].map(c => { const g = free.filter(x => x.category===c); return g.length?`<optgroup label="${c||"Needs a category"}">${options(g.map(x=>[x.id,x.name+(x.variation?" ("+x.variation+")":"")]),"")}</optgroup>`:""; }).join("")}</select><button data-act="addToDay" data-date="${date}">Add to this date</button>`:""}
+  ${!entries.length?`<button data-act="toggleRest" data-date="${date}">${d?.restDay?"Remove recovery day":"Mark as recovery day"}</button>`:""}</div></details>`;
+  return h;
+}
+
+views.calendar = () => {
+  const mark = {completed:"✓",progress:"◐",missed:"✗",rest:"R",planned:"○",none:""};
+  const months = [...Array(12)].map((_,m) => {
+    const first = `2027-${pad(m+1)}-01`, length = new Date(Date.UTC(2027,m+1,0)).getUTCDate(), offset = (new Date(utc(first)).getUTCDay()+6)%7;
+    return `<div><h3>${new Date(utc(first)).toLocaleDateString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"})}</h3><div class="week">${["Mo","Tu","We","Th","Fr","Sa","Su"].map(x=>`<span class="muted small" style="text-align:center">${x}</span>`).join("")}${"<span></span>".repeat(offset)}${[...Array(length)].map((_,i) => { const date = `2027-${pad(m+1)}-${pad(i+1)}`, s = status(date); return `<button class="day ${s} ${date===today()?"today":""} ${ui.calDate===date?"selected":""}" data-act="calDay" data-date="${date}" aria-label="${nice(date)}, ${STATUS[s]}">${i+1}<small>${mark[s]||"&nbsp;"}</small></button>`; }).join("")}</div></div>`;
+  }).join("");
+  const outside = Object.keys(db.logs).filter(d => !in2027(d)).sort().reverse();
+  return `<h1>2027 Workout Calendar</h1><div class="card" id="calDetail">${checklist(ui.calDate)}</div>
+  <div class="card"><p class="small">✓ Completed &nbsp; ◐ Partly done &nbsp; ✗ Missed &nbsp; ○ Planned &nbsp; R Recovery</p><div class="months">${months}</div></div>
+  ${outside.length?`<div class="card"><details><summary>Records outside 2027 (${outside.length})</summary><div class="scroll" style="max-height:320px;overflow:auto"><table>${outside.map(d=>`<tr><td>${nice(d)}</td><td>${tag(status(d))}</td><td><button class="sm" data-act="calDay" data-date="${d}">Open</button></td></tr>`).join("")}</table></div></details></div>`:""}`;
+};
+
+views.exercises = () => {
+  const section = c => { const list = db.exercises.filter(x => x.category === c);
+    return `<div class="card"><div class="row between"><h2>${c?(CATS.indexOf(c)+1)+". "+c:"Needs a category"}</h2>${c?`<button class="sm primary" data-act="editEx" data-cat="${c}">+ Add exercise</button>`:""}</div>${c?"":`<p class="muted small">These came from your earlier data. Press Edit and choose a category.</p>`}${list.length?`<div class="scroll"><table>${list.map(x => `<tr><td><b>${esc(x.name)}</b><br><span class="muted small">${x.setCount} set${x.setCount===1?"":"s"}${x.target?" × "+esc(targetText(x)):""}${x.variation?" · "+esc(x.variation):""}${x.level?" · "+x.level:""}${x.was?" · was in "+esc(x.was):""}</span></td><td><div class="row" style="justify-content:flex-end"><button class="sm" data-act="assignDlg" data-id="${x.id}">Assign to date</button><button class="sm" data-act="editEx" data-id="${x.id}">Edit</button><button class="sm danger" data-act="delEx" data-id="${x.id}">Delete</button></div></td></tr>`).join("")}</table></div>`:`<div class="muted small">No exercises yet.</div>`}</div>`; };
+  return `<h1>Exercises</h1>` + (db.exercises.some(x=>!x.category)?section(""):"") + CATS.map(section).join("");
+};
+
+function openExercise(id,cat){
+  const x = library(id) || {name:"",category:cat,unit:"reps",setCount:"",target:"",rest:"",instructions:"",variation:"",level:""};
+  const d = $("#dlg");
+  d.innerHTML = `<form id="exForm" data-id="${id||""}"><h2>${id?"Edit":"Add"} exercise</h2>
+  <div class="fields"><label>Exercise name<input name="name" required value="${esc(x.name)}"></label><label>Category<select name="category" required>${options([["","Choose…"],...CATS.map(c=>[c,c])],x.category)}</select></label></div>
+  <div class="fields"><label>Sets<input name="setCount" type="number" min="1" max="30" required value="${esc(x.setCount)}"></label><label>Counted in<select name="unit">${options(["reps","seconds"],x.unit)}</select></label><label>Target per set<input name="target" value="${esc(x.target)}"></label><label>Rest (seconds)<input name="rest" type="number" min="0" value="${esc(x.rest??"")}"></label></div>
+  <div class="fields"><label>Variation<input name="variation" value="${esc(x.variation)}"></label><label>Difficulty level<select name="level">${options(LEVELS,x.level)}</select></label></div>
+  <label>Instructions<textarea name="instructions">${esc(x.instructions)}</textarea></label>
+  <div class="row" style="margin-top:14px"><button class="primary">Save exercise</button><button type="button" data-act="closeDlg">Cancel</button></div></form>`;
+  d.showModal();
+}
+function openAssign(id,chosen){
+  const x = library(id), dates = Object.keys(db.logs).filter(d => d>=today() && db.logs[d].exercises.some(e=>e.exId===id)).sort(), d = $("#dlg");
+  d.innerHTML = `<form id="assignForm" data-id="${id}"><h2>Assign: ${esc(x.name)}</h2><div class="fields"><label>Date<input type="date" name="date" required value="${chosen||(today()<YEAR_START?YEAR_START:today())}"></label></div><div class="row"><button class="primary">Assign</button><button type="button" data-act="closeDlg">Close</button></div></form><p class="muted small" style="margin-top:12px">Upcoming dates (${dates.length}): ${dates.slice(0,40).map(nice).join(", ")||"none yet"}${dates.length>40?" …":""}</p>`;
+  if (!d.open) d.showModal();
+}
+
+views.data = () => header("Backup & Export","Your data stays on this computer, inside this browser.") +
+  `<div class="card"><h2>Backup</h2><p>Downloads one file with all your data.</p><p class="muted small">Last backup: ${db.settings.lastBackup?nice(db.settings.lastBackup):"never"}</p><button class="primary" data-act="backup">Download JSON backup</button></div>
+  <div class="card"><h2>Restore</h2><p>Choose a backup file (old or new). It <b>replaces</b> the data currently in the app.</p><input type="file" id="restore" accept=".json,application/json" aria-label="Backup file"></div>
+  <div class="card"><h2>Export workout records</h2><p>Opens in Excel or Google Sheets.</p><button data-act="csv">Download CSV</button></div>
+  <div class="card"><h2>Erase everything</h2><p class="muted">Deletes all data from this browser. Download a backup first.</p><button class="danger" data-act="erase">Erase all data</button></div>`;
+
+function render(keepScroll=true){
+  const y = window.scrollY;
+  $("#nav").innerHTML = `<div class="brand">ZERO EQUIPMENT<br><span>365 DAYS</span></div>` + VIEWS.map(([k,t]) => `<a href="#${k}" class="${k===ui.view?"active":""}" ${k===ui.view?'aria-current="page"':""}>${t}</a>`).join("");
+  $("#app").innerHTML = (loadProblem?`<div class="card" style="border-color:var(--bad)">${esc(loadProblem)}</div>`:"") + views[ui.view]();
+  window.scrollTo(0, keepScroll?y:0);
+}
+function route(){
+  const v = location.hash.slice(1); ui.view = views[v] ? v : "calendar";
+  render(false);
+  const a = $("#nav a.active"); if (a && innerWidth<=800) a.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+/* ---------- backup / export ---------- */
+function download(name, text, type){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text],{type})); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const photoIds = data => data.legacy ? [...data.legacy.photos.map(p=>p.id), ...data.legacy.food.map(f=>f.photoId)].filter(Boolean) : [];
+const putAll = list => photoTx("readwrite", s => { s.clear(); list.forEach(([k,v]) => s.put(v,k)); });
+async function backup(){
+  try {
+    const images = {}; let lost = 0;
+    for (const id of photoIds(db)) { const d = await getPhoto(id); if (d) images[id] = d; else lost++; }
+    db.settings.lastBackup = today();
+    download(`fitness-backup-${today()}.json`, JSON.stringify({app:"fit365",version:2,exportedAt:new Date().toISOString(),data:db,images}), "application/json");
+    save(); render();
+    toast(lost?`Backup downloaded, but ${lost} photo(s) were missing.`:"Backup downloaded. Check your Downloads folder.", !!lost);
+  } catch { toast("Backup failed. Try again.", true); }
+}
+async function restore(file){
+  let b;
+  try { b = JSON.parse(await file.text()); if (b.app !== "fit365" || !b.data || typeof b.data.logs !== "object") throw 0; }
+  catch { toast("That is not a valid backup from this app. Nothing was changed.", true); return; }
+  if (b.version > 2) { toast("This backup is from a newer version of the app. Nothing was changed.", true); return; }
+  if (!confirm("Replace ALL current data with this backup?")) return;
+  let next;
+  try { next = sanitize(b.data); fillProgram(next); } catch { toast("That backup could not be read. Nothing was changed.", true); return; }
+  const images = Object.entries(b.images||{}).filter(([k,v]) => typeof v==="string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
+  try {
+    const old = [], touchPhotos = images.length || photoIds(db).length;
+    for (const id of photoIds(db)) { const d = await getPhoto(id); if (d) old.push([id,d]); }
+    if (touchPhotos) await putAll(images);
+    const previous = db, was = blocked; db = next; blocked = false;
+    if (!save()) { db = previous; blocked = was; if (touchPhotos) await putAll(old); return; }
+  } catch { toast("Restore failed. Your previous data was kept.", true); return; }
+  loadProblem = ""; ui.calDate = startDate();
+  render(); toast("Backup restored.");
+}
+function csvText(){
+  const cell = v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g,'""') + '"'; };
+  const rows = [["Date","Day status","Exercise","Category","Exercise completed","Variation","Level","Unit","Target","Set","Actual","Set result","Exercise difficulty","Exercise notes","Workout name","Workout difficulty","Day notes"]];
+  Object.keys(db.logs).sort().forEach(date => {
+    const d = db.logs[date], start = [date, STATUS[status(date)]], end = [d.name, FEEL[d.difficulty]||"", d.notes];
+    if (!d.exercises.length) rows.push([...start,"","","","","","","","","","","","",...end]);
+    d.exercises.forEach(e => (e.sets.length?e.sets:[null]).forEach((s,j) => rows.push([...start,e.name,e.category||(e.was?"Needs a category (was "+e.was+")":"Needs a category"),e.done?"Yes":d.restDay?"No":date<today()?"Missed":"Not yet",e.variation,e.level,e.unit,e.target,s?j+1:"",s?.reps??"",s?(s.status==="done"?"Done":s.status==="missed"?"Missed":"Not recorded"):"",FEEL[e.difficulty]||"",e.notes,...end])));
+  });
+  return "﻿" + rows.map(r => r.map(cell).join(",")).join("\r\n");
+}
+
+/* ---------- actions ---------- */
+const commit = msg => { const ok = save(); render(); if (ok && msg) toast(msg); };
+const actions = {
+  shift(b){ ui.calDate = addDays(ui.calDate, +b.dataset.n); render(); },
+  goToday(){ ui.calDate = today(); render(); },
+  calDay(b){ ui.calDate = b.dataset.date; render(); $("#calDetail").scrollIntoView({block:"start"}); },
+  addToDay(b){ const id = $(".addPick").value; if (!id) return toast("Choose an exercise first.",true); assign(id,b.dataset.date); commit("Exercise added"); },
+  unassign(b){ const date = b.dataset.date, list = db.logs[date].exercises, e = list[b.dataset.i];
+    if (hasRecord(e) && !confirm(`Remove "${e.name}" and its record from ${nice(date)}?`)) return;
+    list.splice(+b.dataset.i,1); tidy(date); commit("Removed"); },
+  toggleRest(b){ const date = b.dataset.date, d = db.logs[date] ||= newDay(date); d.restDay = !d.restDay; d.missed = false; tidy(date); commit(); },
+  editEx(b){ openExercise(b.dataset.id, b.dataset.cat); },
+  assignDlg(b){ openAssign(b.dataset.id); },
+  delEx(b){ const x = library(b.dataset.id);
+    if (!confirm(`Delete "${x.name}"? It is also removed from today and future dates where nothing is recorded. Past records are kept.`)) return;
+    db.exercises = db.exercises.filter(y => y !== x);
+    Object.keys(db.logs).forEach(date => { if (date < today()) return; const d = db.logs[date]; d.exercises = d.exercises.filter(e => e.exId !== x.id || hasRecord(e)); tidy(date); });
+    commit("Exercise deleted"); },
+  closeDlg(){ $("#dlg").close(); },
+  backup,
+  csv(){ if (!Object.keys(db.logs).length) return toast("There are no records to export yet.",true); download(`workout-records-${today()}.csv`, csvText(), "text/csv;charset=utf-8"); toast("CSV downloaded."); },
+  async erase(){ if (prompt('This cannot be undone. Type ERASE to delete everything.') !== "ERASE") return;
+    try { if (photoIds(db).length || blocked) await putAll([]); Object.keys(localStorage).filter(k => k.startsWith(KEY)).forEach(k => localStorage.removeItem(k)); } catch { return toast("Could not erase the data.",true); }
+    db = blank(); fillProgram(db); blocked = false; loadProblem = ""; ui.calDate = startDate(); save(); render(); toast("All data erased."); }
+};
+
+document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) actions[b.dataset.act](b); });
+document.addEventListener("toggle", e => { const id = e.target.dataset?.open; if (id) e.target.open ? ui.open.add(id) : ui.open.delete(id); }, true);
+
+// Typing saves immediately without redrawing, so the cursor stays put.
+document.addEventListener("input", e => {
+  const t = e.target, date = t.dataset.date; if (!date || !db.logs[date]) return;
+  const list = db.logs[date].exercises;
+  if (t.dataset.reps !== undefined) { const [i,j] = t.dataset.reps.split(","); list[i].sets[j].reps = num(t.value); save(); }
+  else if (t.dataset.entry) { const [i,k] = t.dataset.entry.split(","); list[i][k] = t.value; save(); }
+});
+
+document.addEventListener("change", e => {
+  const t = e.target, date = t.dataset.date;
+  if (t.dataset.check !== undefined) {
+    db.logs[date].exercises[t.dataset.check].done = t.checked; db.logs[date].missed = false; save(); render();
+    $(`[data-check="${t.dataset.check}"]`)?.focus({preventScroll:true});
+  }
+  else if (t.dataset.setstatus !== undefined) { const [i,j] = t.dataset.setstatus.split(","); db.logs[date].exercises[i].sets[j].status = t.value; save(); }
+  else if (t.id === "dayPick") { if (isDate(t.value) && t.value >= "2000") { ui.calDate = t.value; render(); } }
+  else if (t.id === "restore" && t.files[0]) { const f = t.files[0]; restore(f).finally(() => t.value = ""); }
+});
+
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, v = Object.fromEntries(new FormData(f)), id = f.dataset.id;
+  if (f.id === "assignForm") {
+    if (!isDate(v.date)) return toast("Choose a date.",true);
+    if (!assign(id,v.date)) return toast("Already assigned to that date.",true);
+    commit(`Assigned to ${nice(v.date)}`); openAssign(id,v.date);
+  } else if (f.id === "exForm") {
+    if (!v.name.trim()) return toast("The exercise needs a name.",true);
+    if (!CATS.includes(v.category)) return toast("Choose a category.",true);
+    const old = library(id), x = cleanExercise({...v, id:old?old.id:uid(), name:v.name.trim()});
+    if (!old) db.exercises.push(x);
+    else {
+      db.exercises[db.exercises.indexOf(old)] = x;
+      Object.entries(db.logs).forEach(([date,d]) => d.exercises.forEach((entry,i) => {
+        if (entry.exId !== x.id) return;
+        // Upcoming, untouched entries follow the edit. Recorded history stays as it was.
+        if (date >= today() && !hasRecord(entry)) d.exercises[i] = {...newEntry(x), id:entry.id};
+        else if (!entry.category) { entry.category = x.category; entry.was = ""; }
+      }));
+    }
+    $("#dlg").close(); commit("Exercise saved");
+  }
+});
+
+// Stay in step if the app is open in two tabs.
+window.addEventListener("storage", e => { if (e.key === KEY) { db = load(); fillProgram(db); $("#dlg").close(); render(); } });
+window.addEventListener("hashchange", route);
+if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
+route();
+</script>
+</body>
+</html>
